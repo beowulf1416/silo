@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+    <gresource prefix="/org/devphilplus/silo/plugins/postgres">
+        <file compressed="true">css/styles.css</file>
+
+        <file compressed="true" preprocess="xml-stripblanks">images/postgresql.svg</file>
+        <file compressed="true" preprocess="xml-stripblanks">images/connect.svg</file>
+        <file compressed="true" preprocess="xml-stripblanks">images/connection.svg</file>
+        <file compressed="true" preprocess="xml-stripblanks">images/save.svg</file>
+        <file compressed="true" preprocess="xml-stripblanks">images/name.svg</file>
+        <file compressed="true" preprocess="xml-stripblanks">images/database.svg</file>
+        <file compressed="true" preprocess="xml-stripblanks">images/host.svg</file>
+        <file compressed="true" preprocess="xml-stripblanks">images/account.svg</file>
+        <file compressed="true" preprocess="xml-stripblanks">images/link.svg</file>
+        <file compressed="true" preprocess="xml-stripblanks">images/alert_error.svg</file>
+    </gresource>
+</gresources>

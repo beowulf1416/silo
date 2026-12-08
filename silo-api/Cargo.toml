@@ -1,0 +1,19 @@
+[package]
+name = "silo-api"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+tracing = "*"
+tokio = { version = "*", features = ["full"] }
+
+serde = "*"
+serde_json = "*"
+
+thiserror = "*"
+
+gtk = { version = "*", package = "gtk4", features = ["v4_22"] }
+fluent-uri = "*"
+
+[build-dependencies]
+glib-build-tools = "*"

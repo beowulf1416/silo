@@ -1,0 +1,24 @@
+[package]
+name = "silo-gtk"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+log = "*"
+tracing = "*"
+tracing-subscriber = "*"
+
+tokio = { version = "*", features = ["full"] }
+
+gtk = { version = "*", package = "gtk4", features = ["v4_22"] }
+adw = { version = "*", package = "libadwaita", features = ["v1_7"] }
+
+thiserror = "*"
+
+# projects
+silo-api = { path = "../silo-api" }
+postgres = { path = "../plugins/postgres" }
+
+
+[build-dependencies]
+glib-build-tools = "*"

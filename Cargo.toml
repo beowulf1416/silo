@@ -1,8 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["plugins/postgres_plugin",
-    "silo",
+members = [
     "silo-api",
-    "silo-base",
-    "plugins/postgres_plugin"
+    "silo-gtk",
+    "plugins/postgres"
 ]

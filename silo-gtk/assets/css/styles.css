@@ -1,0 +1,12 @@
+.success {
+    color: green;
+}
+
+entry.error {
+    border-color: red;
+    box-shadow: inset 0 0 0 1px red;
+}
+entry.error:focus-within {
+    border-color: red;
+    box-shadow: inset 0 0 0 1px red;
+}
