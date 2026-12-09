@@ -3,5 +3,8 @@ resolver = "3"
 members = [
     "silo-api",
     "silo-gtk",
-    "plugins/postgres"
+    "plugins/postgres",
+    "plugins/sqlite",
+    "plugins/mysql",
+    "plugins/mssql"
 ]
