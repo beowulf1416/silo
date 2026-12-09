@@ -45,6 +45,8 @@ impl EditorPaneImpl {
             self,
             move |_button| {
                 debug!("close window requested {:?}", window.nb.current_page());
+                let page_id = window.nb.current_page();
+                window.nb.remove_page(page_id);
 
                 // let _ = window.sender.borrow().as_ref().unwrap().send_blocking(
                 //     ApplicationMessage::CloseEditorRequested(window.nb.current_page()),

@@ -194,7 +194,19 @@ impl ObjectImpl for MainWindowImpl {
             .menu_model(&self.build_header_bar_menu())
             .build();
 
-        let header_bar = adw::HeaderBar::builder().hexpand(true).build();
+        let img = gtk::Image::from_resource("/org/devphilplus/silo/images/silo.svg");
+        let title = gtk::Label::builder().label("Silo").build();
+        let title_widget = gtk::Box::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .spacing(4)
+            .build();
+        title_widget.append(&img);
+        title_widget.append(&title);
+
+        let header_bar = adw::HeaderBar::builder()
+            .hexpand(true)
+            .title_widget(&title_widget)
+            .build();
         header_bar.pack_start(&menu_btn);
 
         // content
