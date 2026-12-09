@@ -63,7 +63,10 @@ impl ConnectionEditorImpl {
                     Err(e) => {
                         error!("ConnectionEditorImpl::test_connection() error {:?}", e);
                     }
-                    Ok(result) => {
+                    Ok(Err(e)) => {
+                        error!("ConnectionEditorImpl::test_connection() error {:?}", e);
+                    }
+                    Ok(Ok(result)) => {
                         debug!(
                             "ConnectionEditorImpl::test_connection() result {:?}",
                             result
