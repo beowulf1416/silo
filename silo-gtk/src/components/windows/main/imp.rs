@@ -11,6 +11,20 @@ use silo_api::{Plugin, SiloMessages, SiloPluginMessages, node::DataSource, silo:
 
 const CAPACITY: usize = 10;
 
+#[derive(Debug, Serialize, Deserialize)]
+struct ApplicationSettings {
+    window_maximized: Option<bool>,
+    width: Option<u32>,
+    height: Option<u32>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct DataSourceSettings {
+    plugin: String,
+    dsn: String,
+    value: serde_json::Value,
+}
+
 #[derive(Debug, Default)]
 pub struct MainWindowImpl {
     pub silo: RefCell<Option<Silo>>,
@@ -48,6 +62,9 @@ impl MainWindowImpl {
             SiloMessages::DataSourceAdd(ds) => {
                 debug!("MainWindowImpl::process_message() DataSourceAdd {:?}", ds);
                 self.data_source_add(ds);
+            }
+            SiloMessages::DataSourcesSave => {
+                self.save_datasources();
             }
         }
     }
@@ -119,6 +136,29 @@ impl MainWindowImpl {
         self.dsv.data_source_add(ds);
     }
 
+    fn save_datasources(&self) {
+        info!("MainWindowImpl::save_datasources()");
+
+        self.save_settings();
+    }
+
+    fn save_settings(&self) {
+        info!("MainWindowImpl::save_settings()");
+
+        if let Some(dirs) = directories::ProjectDirs::from("com", "devphilplus", "silo") {
+            let config_dir = dirs.config_dir();
+            let _ = std::fs::create_dir_all(&config_dir);
+
+            let config_file = config_dir.join("config.json");
+
+            let sources_file = config_dir.join("sources.json");
+        }
+    }
+
+    fn restore_settings(&self) {
+        info!("MainWindowImpl::restore_settings()");
+    }
+
     fn build_header_bar_menu(&self) -> gio::Menu {
         info!("MainWindowImpl::build_header_bar_menu()");
 
@@ -129,6 +169,9 @@ impl MainWindowImpl {
         let section = gio::Menu::new();
 
         let item = gio::MenuItem::new(Some("_test_show_pw"), Some("win.show_password_dialog"));
+        section.append_item(&item);
+
+        let item = gio::MenuItem::new(Some("_save_datasources"), Some("win.datasources-save"));
         section.append_item(&item);
 
         let item = gio::MenuItem::new(Some("_Quit"), Some("win.quit"));

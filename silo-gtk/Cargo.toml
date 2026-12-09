@@ -14,6 +14,7 @@ gtk = { version = "*", package = "gtk4", features = ["v4_22"] }
 adw = { version = "*", package = "libadwaita", features = ["v1_7"] }
 
 thiserror = "*"
+directories = "*"
 
 # projects
 silo-api = { path = "../silo-api" }

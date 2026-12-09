@@ -1041,6 +1041,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "mssql"
+version = "0.1.0"
+
+[[package]]
+name = "mysql"
+version = "0.1.0"
+
+[[package]]
 name = "nu-ansi-term"
 version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1445,6 +1453,10 @@ checksum = "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e"
 dependencies = [
  "lock_api",
 ]
+
+[[package]]
+name = "sqlite"
+version = "0.1.0"
 
 [[package]]
 name = "sqlx"

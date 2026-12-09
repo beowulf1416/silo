@@ -43,6 +43,7 @@ pub enum SiloMessages {
     ),
     DataSourceNew(PluginName),
     DataSourceAdd(crate::node::DataSource),
+    DataSourcesSave,
 }
 
 #[derive(Error, Debug)]
