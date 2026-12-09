@@ -2,20 +2,26 @@ use std::sync::Arc;
 
 use crate::Plugin;
 
+pub type SchemaName = String;
+pub type TableName = String;
+pub type ColumnName = String;
+
 #[derive(Debug, Clone)]
 pub enum NodeKind {
     DataSource,
-    Schema,
+    Schema(SchemaName),
     SchemaObject,
-    SchemaTable,
-    SchemaTables,
-    SchemaView,
-    SchemaViews,
-    SchemaUser,
-    SchemaUsers,
-    Table,
+    SchemaTable(SchemaName),
+    SchemaTables(SchemaName),
+    SchemaView(SchemaName),
+    SchemaViews(SchemaName),
+    SchemaUser(SchemaName),
+    SchemaUsers(SchemaName),
+    Table(SchemaName, TableName),
+    TableColumns(SchemaName, TableName),
+    TableIndexes(SchemaName, TableName),
     Column,
-    View,
+    View(SchemaName, TableName),
     Function,
     Procedure,
 }

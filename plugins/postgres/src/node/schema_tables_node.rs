@@ -30,26 +30,33 @@ struct Table {
 pub struct SchemaTablesNodeData {
     pub(super) plugin: Arc<PostgresPlugin>,
     pub(super) parent: Arc<dyn NodeData>,
-    pub(super) schema_name: String,
+    // pub(super) schema_name: String,
+    pub(super) fqn: FullyQualifiedName,
 }
 
 impl SchemaTablesNodeData {
     pub fn new(
         plugin: Arc<PostgresPlugin>,
         parent: Arc<dyn NodeData>,
-        schema_name: String,
+        // schema_name: String,
+        fqn: FullyQualifiedName,
     ) -> Self {
         return Self {
             plugin: plugin,
             parent: parent,
-            schema_name: schema_name,
+            // schema_name: schema_name,
+            fqn: fqn,
         };
     }
 }
 
 impl NodeData for SchemaTablesNodeData {
     fn kind(&self) -> NodeKind {
-        return NodeKind::SchemaTables;
+        let schema = match self.fqn.clone().schema {
+            None => String::from("unknown"),
+            Some(schema) => schema,
+        };
+        return NodeKind::SchemaTables(schema);
     }
 
     fn name(&self) -> String {
@@ -72,19 +79,22 @@ impl NodeData for SchemaTablesNodeData {
 pub struct SchemaTablesNodeDataHelper {
     pub(super) plugin: Arc<PostgresPlugin>,
     pub(super) parent: Arc<dyn NodeData>,
-    pub(super) schema_name: String,
+    // pub(super) schema_name: String,
+    pub(super) fqn: FullyQualifiedName,
 }
 
 impl SchemaTablesNodeDataHelper {
     pub fn new(
         plugin: Arc<PostgresPlugin>,
         parent: Arc<dyn NodeData>,
-        schema_name: String,
+        // schema_name: String,
+        fqn: FullyQualifiedName,
     ) -> Self {
         return Self {
             plugin: plugin,
             parent: parent,
-            schema_name: schema_name,
+            // schema_name: schema_name,
+            fqn: fqn,
         };
     }
 
@@ -95,10 +105,16 @@ impl SchemaTablesNodeDataHelper {
         let plugin = self.plugin.clone();
         let dsn = self.parent.dsn();
         let parent = self.parent.clone();
-        let schema_name = self.schema_name.clone();
-        let schema_name_clone = schema_name.clone();
+        let fqn = self.fqn.clone();
 
-        debug!("schema_name {}", schema_name);
+        // let schema_name = self.schema_name.clone();
+        // let schema_name_clone = schema_name.clone();
+
+        let schema_name = match fqn.clone().schema {
+            None => String::from(""),
+            Some(name) => name,
+        };
+        // let schema_name_clone = schema_name.clone();
 
         let pool = match plugin.pool.get(&dsn) {
             None => {
@@ -139,16 +155,20 @@ impl SchemaTablesNodeDataHelper {
                     );
                 }
                 Ok(Ok(tables)) => {
-                    debug!("tables {:?}", tables);
+                    // debug!("tables {:?}", tables);
 
                     store_clone.remove_all();
                     tables.iter().for_each(|t| {
+                        let mut fqn_mut = fqn.clone();
+                        fqn_mut.table = Some(t.table_name.clone());
+
                         let node_data: Arc<dyn NodeData> =
                             Arc::new(table_node::TableNodeData::new(
                                 plugin.clone(),
                                 parent.clone(),
-                                t.table_name.clone(),
-                                schema_name_clone.clone(),
+                                // t.table_name.clone(),
+                                // schema_name_clone.clone(),
+                                fqn_mut,
                             ));
                         let node = node::Node::new(node_data);
                         store_clone.append(&node);

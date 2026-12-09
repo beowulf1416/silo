@@ -11,7 +11,10 @@ use silo_api::{
     node::{NodeData, NodeKind},
 };
 
-use crate::{PostgresPlugin, node};
+use crate::{
+    PostgresPlugin,
+    node::{self, FullyQualifiedName},
+};
 
 const SQL_FETCH_SCHEMAS: &str = "select schema_name from information_schema.schemata";
 
@@ -24,26 +27,40 @@ struct Schema {
 pub struct SchemaNodeData {
     pub(super) plugin: Arc<PostgresPlugin>,
     pub(super) parent: Arc<dyn NodeData>,
-    pub(super) name: String,
+    // pub(super) name: String,
+    pub(super) fqn: FullyQualifiedName,
 }
 
 impl SchemaNodeData {
-    pub fn new(plugin: Arc<PostgresPlugin>, parent: Arc<dyn NodeData>, name: String) -> Self {
+    pub fn new(
+        plugin: Arc<PostgresPlugin>,
+        parent: Arc<dyn NodeData>,
+        fqn: FullyQualifiedName,
+    ) -> Self {
         return Self {
             plugin: plugin,
             parent: parent,
-            name: name,
+            // name: name,
+            fqn: fqn,
         };
     }
 }
 
 impl NodeData for SchemaNodeData {
     fn kind(&self) -> NodeKind {
-        return NodeKind::Schema;
+        let schema = match self.fqn.clone().schema {
+            None => String::from("unknown"),
+            Some(schema) => schema,
+        };
+        return NodeKind::Schema(schema);
     }
 
     fn name(&self) -> String {
-        return self.name.clone();
+        let schema = match self.fqn.clone().schema {
+            None => String::from("unknown"),
+            Some(schema) => schema,
+        };
+        return schema.clone();
     }
 
     fn dsn(&self) -> String {
@@ -62,13 +79,19 @@ impl NodeData for SchemaNodeData {
 pub struct SchemaNodeDataHelper {
     pub(super) plugin: Arc<PostgresPlugin>,
     pub(super) parent: Arc<dyn NodeData>,
+    pub(super) fqn: FullyQualifiedName,
 }
 
 impl SchemaNodeDataHelper {
-    pub fn new(plugin: Arc<PostgresPlugin>, parent: Arc<dyn NodeData>) -> Self {
+    pub fn new(
+        plugin: Arc<PostgresPlugin>,
+        parent: Arc<dyn NodeData>,
+        fqn: FullyQualifiedName,
+    ) -> Self {
         return Self {
             plugin: plugin,
             parent: parent,
+            fqn: fqn,
         };
     }
 
@@ -119,7 +142,14 @@ impl SchemaNodeDataHelper {
                         let node_data: Arc<dyn NodeData> = Arc::new(SchemaNodeData::new(
                             plugin.clone(),
                             parent.clone(),
-                            s.schema_name.clone(),
+                            // s.schema_name.clone(),
+                            FullyQualifiedName {
+                                schema: Some(s.schema_name.clone()),
+                                table: None,
+                                view: None,
+                                column: None,
+                                constraint: None,
+                            },
                         ));
                         let node = Node::new(node_data);
                         store_clone.append(&node);
@@ -136,14 +166,16 @@ impl SchemaNodeDataHelper {
     pub fn populate_schema_object_nodes(&self, store: gio::ListStore) -> Result<(), SiloError> {
         info!("SchemaNodeDataHelper::populate_schema_object_nodes()");
 
-        if let Some(schema_node) = self.parent.get_parent_node() {
-            debug!("schema_node {}", schema_node.name());
-        }
+        // let schema_name = match self.parent.get_parent_node() {
+        //     None => String::from(""),
+        //     Some(node) => node.name(),
+        // };
 
-        let schema_name = match self.parent.get_parent_node() {
-            None => String::from(""),
-            Some(node) => node.name(),
-        };
+        let fqn = self.fqn.clone();
+        // let schema_name = match fqn.clone().schema {
+        //     None => String::from(""),
+        //     Some(schema) => schema,
+        // };
 
         store.remove_all();
 
@@ -151,7 +183,8 @@ impl SchemaNodeDataHelper {
             Arc::new(node::schema_tables_node::SchemaTablesNodeData::new(
                 self.plugin.clone(),
                 self.parent.clone(),
-                schema_name,
+                // schema_name.clone(),
+                fqn.clone(),
             ));
         let node = Node::new(node_data);
         store.append(&node);
@@ -160,6 +193,8 @@ impl SchemaNodeDataHelper {
             Arc::new(node::schema_views_node::SchemaViewsNodeData::new(
                 self.plugin.clone(),
                 self.parent.clone(),
+                // schema_name.clone(),
+                fqn.clone(),
             ));
         let node = Node::new(node_data);
         store.append(&node);

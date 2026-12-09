@@ -14,6 +14,8 @@ use silo_api::{
     node::{NodeData, NodeKind},
 };
 
+use crate::node::FullyQualifiedName;
+
 const PLUGIN_NAME: &str = "postgres";
 
 #[derive(Debug, Clone)]
@@ -130,29 +132,90 @@ impl Plugin for PostgresPlugin {
             NodeKind::DataSource => {
                 let helper = node::schema_node::SchemaNodeDataHelper::new(
                     Arc::new(self.clone()),
-                    parent_node,
+                    parent_node.clone(),
+                    FullyQualifiedName {
+                        schema: None,
+                        table: None,
+                        view: None,
+                        column: None,
+                        constraint: None,
+                    },
                 );
                 return helper.populate_schema_nodes(store);
             }
-            NodeKind::Schema => {
+            NodeKind::Schema(schema) => {
                 let helper = node::schema_node::SchemaNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
+                    FullyQualifiedName {
+                        schema: Some(schema),
+                        table: None,
+                        view: None,
+                        column: None,
+                        constraint: None,
+                    },
                 );
                 return helper.populate_schema_object_nodes(store);
             }
-            NodeKind::SchemaTables => {
-                let schema_name = match parent_node.get_parent_node() {
-                    None => String::from(""),
-                    Some(node) => node.name(),
-                };
-
+            NodeKind::SchemaTables(schema) => {
                 let helper = node::schema_tables_node::SchemaTablesNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
-                    schema_name,
+                    // schema_name,
+                    FullyQualifiedName {
+                        schema: Some(schema),
+                        table: None,
+                        view: None,
+                        column: None,
+                        constraint: None,
+                    },
                 );
                 return helper.populate_table_nodes(store);
+            }
+            NodeKind::SchemaViews(schema) => {
+                let helper = node::schema_views_node::SchemaViewsNodeDataHelper::new(
+                    Arc::new(self.clone()),
+                    parent_node,
+                    // schema_name,
+                    FullyQualifiedName {
+                        schema: Some(schema),
+                        table: None,
+                        view: None,
+                        column: None,
+                        constraint: None,
+                    },
+                );
+                return helper.populate_view_nodes(store);
+            }
+            NodeKind::Table(schema, table) => {
+                let helper = node::table_node::TableNodeDataHelper::new(
+                    Arc::new(self.clone()),
+                    parent_node,
+                    // schema_name,
+                    FullyQualifiedName {
+                        schema: Some(schema),
+                        table: Some(table),
+                        view: None,
+                        column: None,
+                        constraint: None,
+                    },
+                );
+                return helper.populate_table_object_nodes(store);
+            }
+            NodeKind::View(schema, table) => {
+                let helper = node::view_node::ViewNodeDataHelper::new(
+                    Arc::new(self.clone()),
+                    parent_node,
+                    // schema_name,
+                    FullyQualifiedName {
+                        schema: Some(schema),
+                        table: None,
+                        view: Some(table),
+                        column: None,
+                        constraint: None,
+                    },
+                );
+                return helper.populate_column_nodes(store);
             }
             _ => {
                 debug!("unhandled NodeKind {:?}", node_kind);
