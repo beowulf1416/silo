@@ -11,7 +11,10 @@ use silo_api::{
     node::{NodeData, NodeKind},
 };
 
-use crate::{FullyQualifiedName, PostgresPlugin, node::view_node};
+use crate::{
+    FullyQualifiedName, PostgresPlugin,
+    node::{FullyQualifiedNameBuilder, view_node},
+};
 
 const NAME: &str = "Views";
 const SQL_FETCH_VIEWS: &str = "select \
@@ -154,14 +157,18 @@ impl SchemaViewsNodeDataHelper {
 
                     store_clone.remove_all();
                     views.iter().for_each(|t| {
-                        let mut fqn_mut = fqn.clone();
-                        fqn_mut.table = Some(t.table_name.clone());
-                        fqn_mut.view = Some(t.table_name.clone());
+                        // let mut fqn_mut = fqn.clone();
+                        // fqn_mut.table = Some(t.table_name.clone());
+                        // fqn_mut.view = Some(t.table_name.clone());
 
                         let node_data: Arc<dyn NodeData> = Arc::new(view_node::ViewNodeData::new(
                             plugin.clone(),
                             parent.clone(),
-                            fqn_mut.clone(),
+                            // fqn_mut.clone(),
+                            FullyQualifiedNameBuilder::from(&fqn)
+                                .table(t.table_name.clone())
+                                .view(t.table_name.clone())
+                                .build(),
                         ));
                         let node = node::Node::new(node_data);
                         store_clone.append(&node);

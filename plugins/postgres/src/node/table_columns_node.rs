@@ -129,9 +129,6 @@ impl TableColumnsNodeDataHelper {
         let dsn = self.parent.dsn();
         let parent = self.parent.clone();
 
-        // let schema_name = self.schema_name.clone();
-        // let schema_name_clone = schema_name.clone();
-
         let fqn = self.fqn.clone();
         let schema_name = match fqn.clone().schema {
             None => String::from(""),
@@ -185,17 +182,20 @@ impl TableColumnsNodeDataHelper {
                     );
                 }
                 Ok(Ok(columns)) => {
-                    debug!("tables {:?}", columns);
+                    // debug!("tables {:?}", columns);
 
                     store_clone.remove_all();
                     columns.iter().for_each(|c| {
-                        let mut fqn_mut = fqn.clone();
-                        fqn_mut.column = Some(c.column_name.clone());
+                        // let mut fqn_mut = fqn.clone();
+                        // fqn_mut.column = Some(c.column_name.clone());
                         let node_data: Arc<dyn NodeData> =
                             Arc::new(column_node::ColumnNodeData::new(
                                 plugin.clone(),
                                 parent.clone(),
-                                fqn_mut,
+                                // fqn_mut,
+                                FullyQualifiedNameBuilder::from(&fqn)
+                                    .column(c.column_name.clone())
+                                    .build(),
                             ));
                         let node = node::Node::new(node_data);
                         store_clone.append(&node);

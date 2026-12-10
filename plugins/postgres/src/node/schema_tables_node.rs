@@ -107,14 +107,11 @@ impl SchemaTablesNodeDataHelper {
         let parent = self.parent.clone();
         let fqn = self.fqn.clone();
 
-        // let schema_name = self.schema_name.clone();
-        // let schema_name_clone = schema_name.clone();
-
-        let schema_name = match fqn.clone().schema {
+        let schema = match fqn.clone().schema {
             None => String::from(""),
             Some(name) => name,
         };
-        // let schema_name_clone = schema_name.clone();
+        let schema_clone = schema.clone();
 
         let pool = match plugin.pool.get(&dsn) {
             None => {
@@ -129,7 +126,7 @@ impl SchemaTablesNodeDataHelper {
             match runtime
                 .spawn(async move {
                     return match sqlx::query_as::<_, Table>(SQL_FETCH_TABLES)
-                        .bind(schema_name.clone())
+                        .bind(schema.clone())
                         .fetch_all(&pool)
                         .await
                     {
@@ -159,16 +156,15 @@ impl SchemaTablesNodeDataHelper {
 
                     store_clone.remove_all();
                     tables.iter().for_each(|t| {
-                        let mut fqn_mut = fqn.clone();
-                        fqn_mut.table = Some(t.table_name.clone());
-
                         let node_data: Arc<dyn NodeData> =
                             Arc::new(table_node::TableNodeData::new(
                                 plugin.clone(),
                                 parent.clone(),
-                                // t.table_name.clone(),
-                                // schema_name_clone.clone(),
-                                fqn_mut,
+                                // fqn_mut
+                                FullyQualifiedNameBuilder::from(&fqn)
+                                    // .schema(schema_clone.clone())
+                                    .table(t.table_name.clone())
+                                    .build(),
                             ));
                         let node = node::Node::new(node_data);
                         store_clone.append(&node);

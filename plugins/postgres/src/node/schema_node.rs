@@ -13,7 +13,7 @@ use silo_api::{
 
 use crate::{
     PostgresPlugin,
-    node::{self, FullyQualifiedName},
+    node::{self, FullyQualifiedName, FullyQualifiedNameBuilder},
 };
 
 const SQL_FETCH_SCHEMAS: &str = "select schema_name from information_schema.schemata";
@@ -103,9 +103,18 @@ impl SchemaNodeDataHelper {
         let dsn = self.parent.dsn();
         let parent = self.parent.clone();
 
+        let fqn = self.fqn.clone();
+        // let schema = match fqn.clone().schema {
+        //     None => String::from("unknown"),
+        //     Some(name) => name,
+        // };
+
         let pool = match plugin.pool.get(&dsn) {
             None => {
-                error!("populate_schema_nodes() data source {} not found", dsn);
+                error!(
+                    "SchemaNodeDataHelper::populate_schema_nodes() data source {} not found",
+                    dsn
+                );
                 return Err(SiloError::DataSourceError);
             }
             Some(pool) => pool.clone(),
@@ -129,7 +138,7 @@ impl SchemaNodeDataHelper {
                 .await
             {
                 Err(_) => {
-                    error!("populate_schema_nodes() join error");
+                    error!("SchemaNodeDataHelper::populate_schema_nodes() join error");
                     // return Err(SiloError::DataSourceError);
                 }
                 Ok(Err(e)) => {
@@ -142,14 +151,9 @@ impl SchemaNodeDataHelper {
                         let node_data: Arc<dyn NodeData> = Arc::new(SchemaNodeData::new(
                             plugin.clone(),
                             parent.clone(),
-                            // s.schema_name.clone(),
-                            FullyQualifiedName {
-                                schema: Some(s.schema_name.clone()),
-                                table: None,
-                                view: None,
-                                column: None,
-                                constraint: None,
-                            },
+                            FullyQualifiedNameBuilder::builder()
+                                .schema(s.schema_name.clone())
+                                .build(),
                         ));
                         let node = Node::new(node_data);
                         store_clone.append(&node);

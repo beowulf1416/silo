@@ -14,7 +14,7 @@ use silo_api::{
     node::{NodeData, NodeKind},
 };
 
-use crate::node::FullyQualifiedName;
+use crate::node::{FullyQualifiedName, FullyQualifiedNameBuilder};
 
 const PLUGIN_NAME: &str = "postgres";
 
@@ -133,13 +133,7 @@ impl Plugin for PostgresPlugin {
                 let helper = node::schema_node::SchemaNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node.clone(),
-                    FullyQualifiedName {
-                        schema: None,
-                        table: None,
-                        view: None,
-                        column: None,
-                        constraint: None,
-                    },
+                    FullyQualifiedNameBuilder::builder().build(),
                 );
                 return helper.populate_schema_nodes(store);
             }
@@ -147,13 +141,9 @@ impl Plugin for PostgresPlugin {
                 let helper = node::schema_node::SchemaNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
-                    FullyQualifiedName {
-                        schema: Some(schema),
-                        table: None,
-                        view: None,
-                        column: None,
-                        constraint: None,
-                    },
+                    FullyQualifiedNameBuilder::builder()
+                        .schema(schema.clone())
+                        .build(),
                 );
                 return helper.populate_schema_object_nodes(store);
             }
@@ -162,13 +152,9 @@ impl Plugin for PostgresPlugin {
                     Arc::new(self.clone()),
                     parent_node,
                     // schema_name,
-                    FullyQualifiedName {
-                        schema: Some(schema),
-                        table: None,
-                        view: None,
-                        column: None,
-                        constraint: None,
-                    },
+                    FullyQualifiedNameBuilder::builder()
+                        .schema(schema.clone())
+                        .build(),
                 );
                 return helper.populate_table_nodes(store);
             }
@@ -177,13 +163,9 @@ impl Plugin for PostgresPlugin {
                     Arc::new(self.clone()),
                     parent_node,
                     // schema_name,
-                    FullyQualifiedName {
-                        schema: Some(schema),
-                        table: None,
-                        view: None,
-                        column: None,
-                        constraint: None,
-                    },
+                    FullyQualifiedNameBuilder::builder()
+                        .schema(schema.clone())
+                        .build(),
                 );
                 return helper.populate_view_nodes(store);
             }
@@ -191,30 +173,34 @@ impl Plugin for PostgresPlugin {
                 let helper = node::table_columns_node::TableColumnsNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
-                    // schema_name,
-                    FullyQualifiedName {
-                        schema: Some(schema),
-                        table: Some(table),
-                        view: None,
-                        column: None,
-                        constraint: None,
-                    },
+                    FullyQualifiedNameBuilder::builder()
+                        .schema(schema.clone())
+                        .table(table)
+                        .build(),
                 );
 
                 return helper.populate_table_column_nodes(store);
+            }
+            NodeKind::TableIndexes(schema, table) => {
+                let helper = node::table_indexes_node::TableIndexesNodeDataHelper::new(
+                    Arc::new(self.clone()),
+                    parent_node,
+                    FullyQualifiedNameBuilder::builder()
+                        .schema(schema.clone())
+                        .table(table)
+                        .build(),
+                );
+
+                return helper.populate_table_index_nodes(store);
             }
             NodeKind::Table(schema, table) => {
                 let helper = node::table_node::TableNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
-                    // schema_name,
-                    FullyQualifiedName {
-                        schema: Some(schema),
-                        table: Some(table),
-                        view: None,
-                        column: None,
-                        constraint: None,
-                    },
+                    FullyQualifiedNameBuilder::builder()
+                        .schema(schema)
+                        .table(table)
+                        .build(),
                 );
                 return helper.populate_table_object_nodes(store);
             }
@@ -222,14 +208,11 @@ impl Plugin for PostgresPlugin {
                 let helper = node::view_node::ViewNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
-                    // schema_name,
-                    FullyQualifiedName {
-                        schema: Some(schema),
-                        table: None,
-                        view: Some(table),
-                        column: None,
-                        constraint: None,
-                    },
+                    FullyQualifiedNameBuilder::builder()
+                        .schema(schema)
+                        .table(table.clone())
+                        .view(table.clone())
+                        .build(),
                 );
                 return helper.populate_column_nodes(store);
             }
