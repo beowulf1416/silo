@@ -2,6 +2,7 @@ use std::cell::RefCell;
 
 use adw::{prelude::*, subclass::prelude::*};
 use gtk::{gio, glib};
+use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
 use tokio::sync::*;
 use tracing::{debug, error, info};
@@ -293,6 +294,8 @@ impl ObjectImpl for MainWindowImpl {
         silo.register_plugin(boxed);
 
         self.silo.replace(Some(silo));
+
+        self.restore_settings();
     }
 }
 

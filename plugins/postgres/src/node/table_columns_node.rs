@@ -15,15 +15,21 @@ use crate::{PostgresPlugin, node::*};
 
 const NAME: &str = "Columns";
 const SQL_FETCH_COLUMNS: &str = "select \
-    table_name \
-from information_schema.tables \
+    column_name, \
+    data_type, \
+    column_default, \
+    is_nullable \
+from information_schema.columns \
 where \
-  table_type = 'BASE TABLE' \
-  and table_schema = $1";
+  table_schema = $1 \
+  and table_name = $2";
 
 #[derive(Debug, FromRow, Serialize)]
-struct Table {
-    pub table_name: String,
+struct Column {
+    pub column_name: String,
+    pub data_type: String,
+    pub column_default: Option<String>,
+    pub is_nullable: Option<String>,
 }
 
 #[derive(Debug)]
@@ -131,7 +137,10 @@ impl TableColumnsNodeDataHelper {
             None => String::from(""),
             Some(schema) => schema,
         };
-        // let schema_name_clone = schema_name.clone();
+        let table_name = match fqn.clone().table {
+            None => String::from(""),
+            Some(name) => name,
+        };
 
         let pool = match plugin.pool.get(&dsn) {
             None => {
@@ -148,8 +157,9 @@ impl TableColumnsNodeDataHelper {
             let runtime = get_runtime();
             match runtime
                 .spawn(async move {
-                    return match sqlx::query_as::<_, Table>(SQL_FETCH_COLUMNS)
+                    return match sqlx::query_as::<_, Column>(SQL_FETCH_COLUMNS)
                         .bind(schema_name.clone())
+                        .bind(table_name.clone())
                         .fetch_all(&pool)
                         .await
                     {
@@ -157,7 +167,7 @@ impl TableColumnsNodeDataHelper {
                             error!("error {:?}", e);
                             Err(SiloError::DataSourceError)
                         }
-                        Ok(tables) => Ok(tables),
+                        Ok(columns) => Ok(columns),
                     };
                 })
                 .await
@@ -174,18 +184,18 @@ impl TableColumnsNodeDataHelper {
                         e
                     );
                 }
-                Ok(Ok(tables)) => {
-                    debug!("tables {:?}", tables);
+                Ok(Ok(columns)) => {
+                    debug!("tables {:?}", columns);
 
                     store_clone.remove_all();
-                    tables.iter().for_each(|t| {
+                    columns.iter().for_each(|c| {
+                        let mut fqn_mut = fqn.clone();
+                        fqn_mut.column = Some(c.column_name.clone());
                         let node_data: Arc<dyn NodeData> =
-                            Arc::new(table_node::TableNodeData::new(
+                            Arc::new(column_node::ColumnNodeData::new(
                                 plugin.clone(),
                                 parent.clone(),
-                                // t.table_name.clone(),
-                                // schema_name_clone.clone(),
-                                fqn.clone(),
+                                fqn_mut,
                             ));
                         let node = node::Node::new(node_data);
                         store_clone.append(&node);

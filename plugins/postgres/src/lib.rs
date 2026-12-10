@@ -187,6 +187,22 @@ impl Plugin for PostgresPlugin {
                 );
                 return helper.populate_view_nodes(store);
             }
+            NodeKind::TableColumns(schema, table) => {
+                let helper = node::table_columns_node::TableColumnsNodeDataHelper::new(
+                    Arc::new(self.clone()),
+                    parent_node,
+                    // schema_name,
+                    FullyQualifiedName {
+                        schema: Some(schema),
+                        table: Some(table),
+                        view: None,
+                        column: None,
+                        constraint: None,
+                    },
+                );
+
+                return helper.populate_table_column_nodes(store);
+            }
             NodeKind::Table(schema, table) => {
                 let helper = node::table_node::TableNodeDataHelper::new(
                     Arc::new(self.clone()),
