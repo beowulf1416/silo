@@ -58,7 +58,7 @@ impl NodeData for SchemaViewsNodeData {
             None => String::from("unknown"),
             Some(schema) => schema,
         };
-        return NodeKind::SchemaViews(schema);
+        return NodeKind::SchemaViews { schema: schema };
     }
 
     fn name(&self) -> String {
@@ -157,10 +157,6 @@ impl SchemaViewsNodeDataHelper {
 
                     store_clone.remove_all();
                     views.iter().for_each(|t| {
-                        // let mut fqn_mut = fqn.clone();
-                        // fqn_mut.table = Some(t.table_name.clone());
-                        // fqn_mut.view = Some(t.table_name.clone());
-
                         let node_data: Arc<dyn NodeData> = Arc::new(view_node::ViewNodeData::new(
                             plugin.clone(),
                             parent.clone(),

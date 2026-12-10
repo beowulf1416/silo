@@ -56,7 +56,7 @@ impl NodeData for SchemaTablesNodeData {
             None => String::from("unknown"),
             Some(schema) => schema,
         };
-        return NodeKind::SchemaTables(schema);
+        return NodeKind::SchemaTables { schema: schema };
     }
 
     fn name(&self) -> String {

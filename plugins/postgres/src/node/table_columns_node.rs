@@ -71,12 +71,10 @@ impl NodeData for TableColumnsNodeData {
             Some(table) => table,
         };
 
-        // let column = match self.fqn.clone().column {
-        //     None => String::from("unknown"),
-        //     Some(name) => name,
-        // };
-
-        return NodeKind::TableColumns(schema, table);
+        return NodeKind::TableColumns {
+            schema: schema,
+            table: table,
+        };
     }
 
     fn name(&self) -> String {
@@ -186,8 +184,6 @@ impl TableColumnsNodeDataHelper {
 
                     store_clone.remove_all();
                     columns.iter().for_each(|c| {
-                        // let mut fqn_mut = fqn.clone();
-                        // fqn_mut.column = Some(c.column_name.clone());
                         let node_data: Arc<dyn NodeData> =
                             Arc::new(column_node::ColumnNodeData::new(
                                 plugin.clone(),

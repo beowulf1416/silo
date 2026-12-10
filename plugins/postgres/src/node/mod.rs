@@ -7,6 +7,7 @@ pub mod schema_views_node;
 pub mod table_columns_node;
 pub mod table_indexes_node;
 pub mod table_node;
+pub mod table_sequences_node;
 pub mod view_node;
 
 #[derive(Debug, Clone)]

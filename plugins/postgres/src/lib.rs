@@ -137,63 +137,57 @@ impl Plugin for PostgresPlugin {
                 );
                 return helper.populate_schema_nodes(store);
             }
-            NodeKind::Schema(schema) => {
+            NodeKind::Schema { schema } => {
                 let helper = node::schema_node::SchemaNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
-                    FullyQualifiedNameBuilder::builder()
-                        .schema(schema.clone())
-                        .build(),
+                    FullyQualifiedNameBuilder::builder().schema(schema).build(),
                 );
                 return helper.populate_schema_object_nodes(store);
             }
-            NodeKind::SchemaTables(schema) => {
+            NodeKind::SchemaTables { schema } => {
                 let helper = node::schema_tables_node::SchemaTablesNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
                     // schema_name,
-                    FullyQualifiedNameBuilder::builder()
-                        .schema(schema.clone())
-                        .build(),
+                    FullyQualifiedNameBuilder::builder().schema(schema).build(),
                 );
                 return helper.populate_table_nodes(store);
             }
-            NodeKind::SchemaViews(schema) => {
+            NodeKind::SchemaViews { schema } => {
                 let helper = node::schema_views_node::SchemaViewsNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
                     // schema_name,
-                    FullyQualifiedNameBuilder::builder()
-                        .schema(schema.clone())
-                        .build(),
+                    FullyQualifiedNameBuilder::builder().schema(schema).build(),
                 );
                 return helper.populate_view_nodes(store);
             }
-            NodeKind::TableColumns(schema, table) => {
+            NodeKind::TableColumns { schema, table } => {
                 let helper = node::table_columns_node::TableColumnsNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
                     FullyQualifiedNameBuilder::builder()
-                        .schema(schema.clone())
+                        .schema(schema)
                         .table(table)
                         .build(),
                 );
 
                 return helper.populate_table_column_nodes(store);
             }
-            NodeKind::TableIndexes(schema, table) => {
+            NodeKind::TableIndexes { schema, table } => {
                 let helper = node::table_indexes_node::TableIndexesNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
                     FullyQualifiedNameBuilder::builder()
-                        .schema(schema.clone())
+                        .schema(schema)
                         .table(table)
                         .build(),
                 );
 
                 return helper.populate_table_index_nodes(store);
             }
-            NodeKind::Table(schema, table) => {
+            NodeKind::Table { schema, table } => {
                 let helper = node::table_node::TableNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
@@ -204,14 +198,14 @@ impl Plugin for PostgresPlugin {
                 );
                 return helper.populate_table_object_nodes(store);
             }
-            NodeKind::View(schema, table) => {
+            NodeKind::View { schema, view } => {
                 let helper = node::view_node::ViewNodeDataHelper::new(
                     Arc::new(self.clone()),
                     parent_node,
                     FullyQualifiedNameBuilder::builder()
                         .schema(schema)
-                        .table(table.clone())
-                        .view(table.clone())
+                        .table(view.clone())
+                        .view(view)
                         .build(),
                 );
                 return helper.populate_column_nodes(store);

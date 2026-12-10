@@ -72,7 +72,10 @@ impl NodeData for ViewNodeData {
             Some(view) => view,
         };
 
-        return NodeKind::View(schema, view);
+        return NodeKind::View {
+            schema: schema,
+            view: view,
+        };
     }
 
     fn name(&self) -> String {

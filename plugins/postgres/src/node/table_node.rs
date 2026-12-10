@@ -17,8 +17,6 @@ use crate::{FullyQualifiedName, PostgresPlugin, node};
 pub struct TableNodeData {
     pub(super) plugin: Arc<PostgresPlugin>,
     pub(super) parent: Arc<dyn NodeData>,
-    // pub(super) name: String,
-    // pub(super) schema_name: String,
     pub(super) fqn: FullyQualifiedName,
 }
 
@@ -26,15 +24,11 @@ impl TableNodeData {
     pub fn new(
         plugin: Arc<PostgresPlugin>,
         parent: Arc<dyn NodeData>,
-        // name: String,
-        // schema_name: String,
         fqn: FullyQualifiedName,
     ) -> Self {
         return Self {
             plugin: plugin,
             parent: parent,
-            // name: name,
-            // schema_name: schema_name,
             fqn: fqn,
         };
     }
@@ -53,7 +47,10 @@ impl NodeData for TableNodeData {
             None => String::from("unknown"),
             Some(table) => table,
         };
-        return NodeKind::Table(schema, table);
+        return NodeKind::Table {
+            schema: schema,
+            table: table,
+        };
     }
 
     fn name(&self) -> String {
@@ -107,7 +104,6 @@ impl TableNodeDataHelper {
             Arc::new(node::table_columns_node::TableColumnsNodeData::new(
                 self.plugin.clone(),
                 self.parent.clone(),
-                // schema_name.clone(),
                 fqn.clone(),
             ));
         let node = Node::new(node_data);
@@ -117,7 +113,6 @@ impl TableNodeDataHelper {
             Arc::new(node::table_indexes_node::TableIndexesNodeData::new(
                 self.plugin.clone(),
                 self.parent.clone(),
-                // schema_name.clone(),
                 fqn.clone(),
             ));
         let node = Node::new(node_data);

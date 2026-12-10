@@ -65,7 +65,10 @@ impl NodeData for TableIndexesNodeData {
             Some(table) => table,
         };
 
-        return NodeKind::TableIndexes(schema, table);
+        return NodeKind::TableIndexes {
+            schema: schema,
+            table: table,
+        };
     }
 
     fn name(&self) -> String {
@@ -88,8 +91,6 @@ impl NodeData for TableIndexesNodeData {
 pub struct TableIndexesNodeDataHelper {
     pub(super) plugin: Arc<PostgresPlugin>,
     pub(super) parent: Arc<dyn NodeData>,
-    // pub(super) schema_name: String,
-    // pub(super) table_name: String,
     pub(super) fqn: FullyQualifiedName,
 }
 
@@ -172,9 +173,6 @@ impl TableIndexesNodeDataHelper {
 
                     store_clone.remove_all();
                     indexes.iter().for_each(|i| {
-                        // let mut fqn_mut = fqn.clone();
-                        // fqn_mut.index = Some(i.indexname.clone());
-
                         let node_data: Arc<dyn NodeData> =
                             Arc::new(index_node::IndexNodeData::new(
                                 plugin.clone(),
