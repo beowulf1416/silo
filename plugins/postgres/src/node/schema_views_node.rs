@@ -106,11 +106,6 @@ impl SchemaViewsNodeDataHelper {
         let parent = self.parent.clone();
         let fqn = self.fqn.clone();
 
-        // let schema_name = self.schema_name.clone();
-        // let schema_name_clone = schema_name.clone();
-
-        // debug!("schema_name {}", schema_name);
-
         let schema_name = match fqn.clone().schema {
             None => String::from(""),
             Some(name) => name,
@@ -161,13 +156,12 @@ impl SchemaViewsNodeDataHelper {
                     views.iter().for_each(|t| {
                         let mut fqn_mut = fqn.clone();
                         fqn_mut.table = Some(t.table_name.clone());
+                        fqn_mut.view = Some(t.table_name.clone());
 
                         let node_data: Arc<dyn NodeData> = Arc::new(view_node::ViewNodeData::new(
                             plugin.clone(),
                             parent.clone(),
-                            // t.table_name.clone(),
-                            // schema_name_clone.clone(),
-                            fqn.clone(),
+                            fqn_mut.clone(),
                         ));
                         let node = node::Node::new(node_data);
                         store_clone.append(&node);
