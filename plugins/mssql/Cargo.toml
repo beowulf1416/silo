@@ -4,3 +4,19 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+tracing = "*"
+serde = "*"
+serde_json = "*"
+tokio = { version = "*", features = ["full"] }
+
+thiserror = "*"
+fluent-uri = "*"
+
+gtk = { version = "*", package = "gtk4", features = ["v4_22"] }
+#sqlx  = { version="*", features=["runtime-tokio", "sqlx_sqlserver", "chrono", "uuid"] }
+#sqlx-sqlserver = "0.0.6"
+
+silo-api = { path = "../../silo-api" }
+
+[build-dependencies]
+glib-build-tools = "*"
